@@ -138,9 +138,19 @@ thresholds_uganda <- derive_site_thresholds(static_data = static_data_uganda,
                                      height_overrides = list('Arua' = 1600,
                                                              'Masaka' = 1600,
                                                              'Soroti' = 1500),
+                                     force_height_overrides = c("Arua"),
                                      baseline_dist_noise_m = 50)
 # derive_site_thresholds(): site 'Soroti' has no static tests; 
-# height_threshold from override, dist_noise_m from baseline.
+# height_overrides for the following site(s) were IGNORED because static-test 
+# data already exists for them: Masaka.
+# If you intended to override real static data (e.g. because the test is known 
+# to be unrepresentative), pass these site names via `force_height_overrides`.
+# A tibble: 3 × 6
+# field_site dist_noise_m height_threshold dist_source  height_source threshold_used
+# <chr>             <dbl>            <dbl> <chr>        <chr>         <chr>         
+# 1 Arua                 43             1600 static_tests override      static_tests  
+# 2 Masaka               43             1382 static_tests static_tests  static_tests  
+# 3 Soroti               50             1500 baseline     override      baseline      
 
 # Chad
 thresholds_chad <- derive_site_thresholds(static_data = static_data_chad, 
@@ -161,18 +171,18 @@ thresholds_chad <- derive_site_thresholds(static_data = static_data_chad,
 
 # HDOP
 dogdata_uganda <- filter_hdop(dogdata_uganda) 
-# 2346397 fixes | flagged: 1100 (0.05%) | NA HDOP: 1 | threshold: HDOP > 4.9
+# 2676727 fixes | flagged: 1265 (0.05%) | NA HDOP: 1 | threshold: HDOP > 4.9
 
 # Speed
 dogdata_uganda <- filter_speed(dogdata_uganda)
-# 2346397 fixes | flagged: 3811 (0.162%) | NA speed: 94750 | 
-# delta_t below noise floor (< 8s): 94427
-# of 3811 speed-flagged fixes -- 6 also HDOP-flagged, 3805 HDOP-clean (investigate)
+# 2676727 fixes | flagged: 4294 (0.160%) | NA speed: 169401 | 
+# delta_t below noise floor (< 8s): 168992
+# of 4294 speed-flagged fixes -- 7 also HDOP-flagged, 4287 HDOP-clean (investigate)
 
 # Angle
 dogdata_uganda <- filter_angle(dogdata_uganda, thresholds_uganda)
-# 2346397 fixes | evaluable triplets: 46818 (2.0%) | flagged: 10425 
-# (0.444% of all, 22.267% of evaluable) | angle threshold: > 150 deg
+# 2676727 fixes | evaluable triplets: 51380 (1.9%) | flagged: 11187 (0.418% of all,
+# 21.773% of evaluable) | angle threshold: > 150 deg
 #Warning message:
  # In filter_angle(dogdata_uganda, thresholds_uganda) :
  # filter_angle(): 60 fix(es) with duplicate datetime within a dog track -- 
@@ -180,11 +190,19 @@ dogdata_uganda <- filter_angle(dogdata_uganda, thresholds_uganda)
 
 # Height
 dogdata_uganda <- filter_height(dogdata_uganda, thresholds_uganda)
-# filter_height(): 2346397 fixes | flagged: 444744 (18.954%) | NA HEIGHT: 1
-# of 444744 height-flagged -- 187 also HDOP-flagged, 444557 HDOP-clean
+#  2676727 fixes | flagged: 2447 (0.091%) | NA HEIGHT: 1
+# A tibble: 3 × 4
+# field_site threshold n_flagged pct_flagged
+# <chr>          <dbl>     <int>       <dbl>
+# 1 Arua            1600       355       0.035
+# 2 Masaka          1382      2070       0.311
+# 3 Soroti          1500        22       0.002
 
 # Summarise 
 flag_summary(dogdata_uganda)
+
+# Save
+write.csv(dogdata_uganda, "./dogdata_uganda_08072026.csv")
 
 
 # ==================== FLAGGING & SUMMARY: CHAD ================================
