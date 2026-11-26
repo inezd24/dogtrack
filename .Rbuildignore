@@ -5,3 +5,5 @@
 ^\.github$
 ^\.gitignore$
 ^CITATION\.cff$
+^ROADMAP\.md$
+^ROADMAP\.html$
